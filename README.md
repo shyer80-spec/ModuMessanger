@@ -20,7 +20,18 @@ appsctl start modu-messanger
 ```
 
 - 웹/API: `http://192.168.86.220:8080`
+- 공개 호스트: `https://messenger.starblab.com`
 - 번역 AI 외부 경로: `http://192.168.86.220:8092`
+
+우분투 Caddy(`/srv/apps/apt-mgmt/infra/caddy/Caddyfile`)에 `messenger.starblab.com` 사이트를 추가했습니다. 이 호스트는 `modu-messanger-app-1:8080`으로 프록시합니다. `mgmtapt.starblab.com` 사이트 블록은 그대로입니다.
+
+Cloudflare 터널 Public Hostname에 아래를 추가해야 공개 HTTPS가 열립니다. DNS와 터널은 서버에서 바꾸지 않습니다.
+
+| 항목 | 값 |
+| --- | --- |
+| Hostname | `messenger.starblab.com` |
+| Service URL | `https://localhost:443` |
+| Origin server name | `messenger.starblab.com` |
 
 기존 apt_mgmt 번역 AI는 호스트 `127.0.0.1:8090`에만 열려 있습니다. 이 앱은 Docker 네트워크 `apt_internal`의 `ai:8090`에 붙고, `8092`로 같은 AI를 외부에 연결합니다.
 
