@@ -6,12 +6,18 @@ const LOCALES = [
   { id: "ja", label: "日本語" },
 ];
 
+const LOGIN_FLAGS = [
+  { id: "ko", flag: "🇰🇷", label: "한국어" },
+  { id: "vi", flag: "🇻🇳", label: "Tiếng Việt" },
+  { id: "en", flag: "🇺🇸", label: "English" },
+];
+
 const I18N = {
-  ko: { login: "로그인", register: "가입", loginId: "아이디", password: "비밀번호", name: "이름", language: "언어", chats: "대화", settings: "설정", direct: "1:1", group: "그룹", send: "보내기", message: "메시지", typing: "입력 중…", read: "읽음", original: "원문 보기", translated: "번역 보기", translating: "번역 중…", logout: "로그아웃", empty: "대화를 선택하세요.", createGroup: "그룹 만들기", startDirect: "대화 시작", members: "참가자", noRooms: "아직 대화가 없습니다.", install: "홈 화면에 추가하면 앱처럼 쓸 수 있습니다." },
-  en: { login: "Sign in", register: "Register", loginId: "ID", password: "Password", name: "Name", language: "Language", chats: "Chats", settings: "Settings", direct: "Direct", group: "Group", send: "Send", message: "Message", typing: "typing…", read: "Read", original: "Original", translated: "Translation", translating: "Translating…", logout: "Sign out", empty: "Select a chat.", createGroup: "New group", startDirect: "Start chat", members: "Members", noRooms: "No chats yet.", install: "Add to the home screen to use it like an app." },
-  vi: { login: "Đăng nhập", register: "Đăng ký", loginId: "Tài khoản", password: "Mật khẩu", name: "Tên", language: "Ngôn ngữ", chats: "Trò chuyện", settings: "Cài đặt", direct: "1:1", group: "Nhóm", send: "Gửi", message: "Tin nhắn", typing: "đang nhập…", read: "Đã xem", original: "Bản gốc", translated: "Bản dịch", translating: "Đang dịch…", logout: "Đăng xuất", empty: "Chọn một cuộc trò chuyện.", createGroup: "Tạo nhóm", startDirect: "Bắt đầu", members: "Thành viên", noRooms: "Chưa có cuộc trò chuyện.", install: "Thêm vào màn hình chính để dùng như ứng dụng." },
-  zh: { login: "登录", register: "注册", loginId: "账号", password: "密码", name: "姓名", language: "语言", chats: "聊天", settings: "设置", direct: "单聊", group: "群聊", send: "发送", message: "消息", typing: "正在输入…", read: "已读", original: "原文", translated: "译文", translating: "翻译中…", logout: "退出", empty: "请选择对话。", createGroup: "创建群聊", startDirect: "开始聊天", members: "成员", noRooms: "还没有对话。", install: "添加到主屏幕后可像应用一样使用。" },
-  ja: { login: "ログイン", register: "登録", loginId: "ID", password: "パスワード", name: "名前", language: "言語", chats: "トーク", settings: "設定", direct: "1:1", group: "グループ", send: "送信", message: "メッセージ", typing: "入力中…", read: "既読", original: "原文", translated: "翻訳", translating: "翻訳中…", logout: "ログアウト", empty: "トークを選んでください。", createGroup: "グループ作成", startDirect: "トーク開始", members: "メンバー", noRooms: "まだトークがありません。", install: "ホーム画面に追加するとアプリのように使えます。" },
+  ko: { login: "로그인", register: "가입요청", loginId: "아이디", password: "비밀번호", name: "이름", language: "언어", subtitle: "회사 직원용 웹 메신저", chats: "대화", settings: "설정", direct: "1:1", group: "그룹", send: "보내기", message: "메시지", typing: "입력 중…", read: "읽음", original: "원문 보기", translated: "번역 보기", translating: "번역 중…", logout: "로그아웃", empty: "대화를 선택하세요.", createGroup: "그룹 만들기", startDirect: "대화 시작", members: "참가자", noRooms: "아직 대화가 없습니다.", install: "홈 화면에 추가하면 앱처럼 쓸 수 있습니다.", pendingSent: "가입 요청을 보냈습니다. 관리자 승인 후 로그인할 수 있습니다.", accounts: "계정관리", approve: "허가", suspend: "사용중지", remove: "삭제", resetPassword: "비밀번호 초기화", pending: "승인 대기", active: "사용 중", suspended: "사용중지", newPassword: "새 비밀번호", savePassword: "비밀번호 저장", changePassword: "비밀번호 설정" },
+  en: { login: "Sign in", register: "Request access", loginId: "ID", password: "Password", name: "Name", language: "Language", subtitle: "Company web messenger", chats: "Chats", settings: "Settings", direct: "Direct", group: "Group", send: "Send", message: "Message", typing: "typing…", read: "Read", original: "Original", translated: "Translation", translating: "Translating…", logout: "Sign out", empty: "Select a chat.", createGroup: "New group", startDirect: "Start chat", members: "Members", noRooms: "No chats yet.", install: "Add to the home screen to use it like an app.", pendingSent: "Access request sent. You can sign in after an admin approves it.", accounts: "Accounts", approve: "Approve", suspend: "Suspend", remove: "Delete", resetPassword: "Reset password", pending: "Pending", active: "Active", suspended: "Suspended", newPassword: "New password", savePassword: "Save password", changePassword: "Set password" },
+  vi: { login: "Đăng nhập", register: "Yêu cầu tham gia", loginId: "Tài khoản", password: "Mật khẩu", name: "Tên", language: "Ngôn ngữ", subtitle: "Tin nhắn nội bộ công ty", chats: "Trò chuyện", settings: "Cài đặt", direct: "1:1", group: "Nhóm", send: "Gửi", message: "Tin nhắn", typing: "đang nhập…", read: "Đã xem", original: "Bản gốc", translated: "Bản dịch", translating: "Đang dịch…", logout: "Đăng xuất", empty: "Chọn một cuộc trò chuyện.", createGroup: "Tạo nhóm", startDirect: "Bắt đầu", members: "Thành viên", noRooms: "Chưa có cuộc trò chuyện.", install: "Thêm vào màn hình chính để dùng như ứng dụng.", pendingSent: "Đã gửi yêu cầu. Bạn có thể đăng nhập sau khi quản trị viên duyệt.", accounts: "Tài khoản", approve: "Duyệt", suspend: "Tạm dừng", remove: "Xóa", resetPassword: "Đặt lại mật khẩu", pending: "Chờ duyệt", active: "Đang dùng", suspended: "Tạm dừng", newPassword: "Mật khẩu mới", savePassword: "Lưu mật khẩu", changePassword: "Đặt mật khẩu" },
+  zh: { login: "登录", register: "申请加入", loginId: "账号", password: "密码", name: "姓名", language: "语言", subtitle: "公司内部网页信使", chats: "聊天", settings: "设置", direct: "单聊", group: "群聊", send: "发送", message: "消息", typing: "正在输入…", read: "已读", original: "原文", translated: "译文", translating: "翻译中…", logout: "退出", empty: "请选择对话。", createGroup: "创建群聊", startDirect: "开始聊天", members: "成员", noRooms: "还没有对话。", install: "添加到主屏幕后可像应用一样使用。", pendingSent: "已提交申请。管理员批准后即可登录。", accounts: "账号管理", approve: "批准", suspend: "停用", remove: "删除", resetPassword: "重置密码", pending: "待批准", active: "使用中", suspended: "已停用", newPassword: "新密码", savePassword: "保存密码", changePassword: "设置密码" },
+  ja: { login: "ログイン", register: "参加申請", loginId: "ID", password: "パスワード", name: "名前", language: "言語", subtitle: "社内向けウェブメッセンジャー", chats: "トーク", settings: "設定", direct: "1:1", group: "グループ", send: "送信", message: "メッセージ", typing: "入力中…", read: "既読", original: "原文", translated: "翻訳", translating: "翻訳中…", logout: "ログアウト", empty: "トークを選んでください。", createGroup: "グループ作成", startDirect: "トーク開始", members: "メンバー", noRooms: "まだトークがありません。", install: "ホーム画面に追加するとアプリのように使えます。", pendingSent: "申請を送りました。管理者の承認後にログインできます。", accounts: "アカウント管理", approve: "承認", suspend: "利用停止", remove: "削除", resetPassword: "パスワード初期化", pending: "承認待ち", active: "利用中", suspended: "停止中", newPassword: "新しいパスワード", savePassword: "パスワードを保存", changePassword: "パスワード設定" },
 };
 
 const state = {
@@ -25,8 +31,22 @@ const state = {
   showOriginal: {},
   authMode: "login",
   error: "",
+  notice: "",
   sheet: "",
+  adminUsers: [],
+  locale: readSavedLocale(),
 };
+
+function readSavedLocale() {
+  const saved = localStorage.getItem("modu.locale") || "ko";
+  return I18N[saved] ? saved : "ko";
+}
+
+function persistLocale(locale) {
+  const next = I18N[locale] ? locale : "ko";
+  state.locale = next;
+  localStorage.setItem("modu.locale", next);
+}
 
 const app = document.getElementById("app");
 let events = null;
@@ -35,7 +55,7 @@ let typingTimer = 0;
 let pinned = true;
 
 function t(key) {
-  const locale = state.user?.locale || "ko";
+  const locale = state.user?.locale || state.locale || "ko";
   return (I18N[locale] || I18N.ko)[key] || I18N.ko[key] || key;
 }
 
@@ -66,25 +86,36 @@ function initials(name) {
 }
 
 function renderAuth() {
-  const locale = "ko";
+  const locale = state.locale || "ko";
+  const copy = I18N[locale] || I18N.ko;
   app.innerHTML = `
     <div class="auth">
       <form class="card" id="auth-form">
+        <div class="flag-row">
+          ${LOGIN_FLAGS.map((item) => `<button class="flag-btn ${item.id === locale ? "active" : ""}" type="button" data-flag="${item.id}" title="${item.label}">${item.flag}</button>`).join("")}
+        </div>
         <h1>ModuMessanger</h1>
-        <p>회사 직원용 웹 메신저</p>
-        <label>${I18N[locale].loginId}<input name="loginId" autocomplete="username" required /></label>
-        ${state.authMode === "register" ? `<label>${I18N[locale].name}<input name="displayName" required /></label>` : ""}
-        <label>${I18N[locale].password}<input name="password" type="password" autocomplete="current-password" required /></label>
-        ${state.authMode === "register" ? `<label>${I18N[locale].language}<select name="locale">${LOCALES.map((item) => `<option value="${item.id}">${item.label}</option>`).join("")}</select></label>` : ""}
+        <p>${copy.subtitle}</p>
+        <label>${copy.loginId}<input name="loginId" autocomplete="username" required /></label>
+        ${state.authMode === "register" ? `<label>${copy.name}<input name="displayName" required /></label>` : ""}
+        <label>${copy.password}<input name="password" type="password" autocomplete="current-password" required /></label>
         <div class="error">${state.error}</div>
-        <button class="primary" type="submit">${state.authMode === "login" ? I18N[locale].login : I18N[locale].register}</button>
-        <button class="ghost" type="button" id="toggle-auth">${state.authMode === "login" ? I18N[locale].register : I18N[locale].login}</button>
-        <p>예시 계정: kim / lan / john, 비밀번호 demo1234</p>
+        ${state.notice ? `<p class="notice">${state.notice}</p>` : ""}
+        <button class="primary" type="submit">${state.authMode === "login" ? copy.login : copy.register}</button>
+        <button class="ghost" type="button" id="toggle-auth">${state.authMode === "login" ? copy.register : copy.login}</button>
       </form>
     </div>`;
+  document.querySelectorAll("[data-flag]").forEach((button) => {
+    button.onclick = () => {
+      persistLocale(button.dataset.flag);
+      state.notice = "";
+      renderAuth();
+    };
+  });
   document.getElementById("toggle-auth").onclick = () => {
     state.authMode = state.authMode === "login" ? "register" : "login";
     state.error = "";
+    state.notice = "";
     renderAuth();
   };
   document.getElementById("auth-form").onsubmit = async (event) => {
@@ -96,9 +127,16 @@ function renderAuth() {
         loginId: data.get("loginId"),
         password: data.get("password"),
         displayName: data.get("displayName"),
-        locale: data.get("locale") || "ko",
+        locale: state.locale || "ko",
       };
       const result = await api(path, { method: "POST", body: JSON.stringify(body) });
+      if (state.authMode === "register") {
+        state.authMode = "login";
+        state.notice = t("pendingSent");
+        state.error = "";
+        renderAuth();
+        return;
+      }
       state.token = result.token;
       state.user = result.user;
       localStorage.setItem("modu.token", result.token);
@@ -123,6 +161,7 @@ function renderShell() {
           <div class="side-actions">
             <button class="icon-btn" id="new-direct" title="${t("direct")}">1:1</button>
             <button class="icon-btn" id="new-group" title="${t("group")}">G</button>
+            ${state.user.role === "admin" ? `<button class="icon-btn" id="open-accounts" title="${t("accounts")}">계정</button>` : ""}
             <button class="icon-btn" id="open-settings" title="${t("settings")}">⚙</button>
           </div>
         </div>
@@ -201,7 +240,65 @@ function messageHtml() {
   }).join("");
 }
 
+function statusLabel(status) {
+  return t(status) || status;
+}
+
+function renderPasswordChange() {
+  app.innerHTML = `
+    <div class="auth">
+      <form class="card" id="password-form">
+        <h1>${t("changePassword")}</h1>
+        <label>${t("password")}<input name="currentPassword" type="password" autocomplete="current-password" required /></label>
+        <label>${t("newPassword")}<input name="newPassword" type="password" autocomplete="new-password" required /></label>
+        <div class="error">${state.error}</div>
+        <button class="primary" type="submit">${t("savePassword")}</button>
+      </form>
+    </div>`;
+  document.getElementById("password-form").onsubmit = async (event) => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    try {
+      const result = await api("/api/password", {
+        method: "POST",
+        body: JSON.stringify({
+          currentPassword: data.get("currentPassword"),
+          newPassword: data.get("newPassword"),
+        }),
+      });
+      state.user = result.user;
+      state.error = "";
+      await bootApp();
+    } catch (error) {
+      state.error = error.message;
+      renderPasswordChange();
+    }
+  };
+}
+
 function sheetView() {
+  if (state.sheet === "accounts") {
+    return `
+      <div class="sheet-backdrop" id="sheet">
+        <div class="sheet accounts">
+          <strong>${t("accounts")}</strong>
+          ${state.adminUsers.map((user) => `
+            <div class="account-row">
+              <div>
+                <strong>${escapeHtml(user.displayName)}</strong>
+                <small>${escapeHtml(user.loginId)} · ${statusLabel(user.status)}</small>
+              </div>
+              ${user.role === "admin" ? "" : `
+                <div class="account-actions">
+                  ${user.status !== "active" ? `<button class="ghost" data-approve="${user.id}">${t("approve")}</button>` : ""}
+                  ${user.status === "active" ? `<button class="ghost" data-suspend="${user.id}">${t("suspend")}</button>` : ""}
+                  <button class="ghost" data-reset="${user.id}">${t("resetPassword")}</button>
+                  <button class="ghost danger" data-delete="${user.id}">${t("remove")}</button>
+                </div>`}
+            </div>`).join("")}
+        </div>
+      </div>`;
+  }
   if (state.sheet === "settings") {
     return `
       <div class="sheet-backdrop" id="sheet">
@@ -238,6 +335,15 @@ function bindShell() {
   document.getElementById("new-direct").onclick = () => { state.sheet = "direct"; renderShell(); };
   document.getElementById("new-group").onclick = () => { state.sheet = "group"; renderShell(); };
   document.getElementById("open-settings").onclick = () => { state.sheet = "settings"; renderShell(); };
+  const accounts = document.getElementById("open-accounts");
+  if (accounts) {
+    accounts.onclick = async () => {
+      const result = await api("/api/admin/users");
+      state.adminUsers = result.users;
+      state.sheet = "accounts";
+      renderShell();
+    };
+  }
   const sheet = document.getElementById("sheet");
   if (sheet) {
     sheet.onclick = (event) => { if (event.target.id === "sheet") { state.sheet = ""; renderShell(); } };
@@ -248,12 +354,42 @@ function bindShell() {
       const locale = document.getElementById("locale-select").value;
       const result = await api("/api/me", { method: "PATCH", body: JSON.stringify({ locale }) });
       state.user = result.user;
+      persistLocale(result.user.locale);
       state.sheet = "";
       await refreshRooms();
       if (state.room) await loadMessages();
       renderShell();
     };
   }
+  const refreshAccounts = async () => {
+    const result = await api("/api/admin/users");
+    state.adminUsers = result.users;
+    renderShell();
+  };
+  document.querySelectorAll("[data-approve]").forEach((button) => {
+    button.onclick = async () => {
+      await api(`/api/admin/users/${button.dataset.approve}/approve`, { method: "POST", body: "{}" });
+      await refreshAccounts();
+    };
+  });
+  document.querySelectorAll("[data-suspend]").forEach((button) => {
+    button.onclick = async () => {
+      await api(`/api/admin/users/${button.dataset.suspend}/suspend`, { method: "POST", body: "{}" });
+      await refreshAccounts();
+    };
+  });
+  document.querySelectorAll("[data-reset]").forEach((button) => {
+    button.onclick = async () => {
+      await api(`/api/admin/users/${button.dataset.reset}/reset-password`, { method: "POST", body: "{}" });
+      await refreshAccounts();
+    };
+  });
+  document.querySelectorAll("[data-delete]").forEach((button) => {
+    button.onclick = async () => {
+      await api(`/api/admin/users/${button.dataset.delete}`, { method: "DELETE" });
+      await refreshAccounts();
+    };
+  });
   const logout = document.getElementById("logout");
   if (logout) logout.onclick = () => {
     localStorage.removeItem("modu.token");
@@ -374,6 +510,11 @@ function escapeHtml(value) {
 async function bootApp() {
   const me = await api("/api/me");
   state.user = me.user;
+  persistLocale(state.user.locale);
+  if (state.user.mustChangePassword) {
+    renderPasswordChange();
+    return;
+  }
   const users = await api("/api/users");
   state.users = users.users;
   await refreshRooms();
@@ -389,7 +530,7 @@ async function bootApp() {
 }
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+  navigator.serviceWorker.register("/sw.js?v=4").catch(() => undefined);
 }
 
 if (state.token) {

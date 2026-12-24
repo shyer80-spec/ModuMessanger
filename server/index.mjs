@@ -35,6 +35,9 @@ db.exec(`
     password_hash TEXT NOT NULL,
     display_name TEXT NOT NULL,
     locale TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'member',
+    status TEXT NOT NULL DEFAULT 'active',
+    must_change_password INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
   );
   CREATE TABLE IF NOT EXISTS sessions (
@@ -78,7 +81,10 @@ db.exec(`
   );
 `);
 
+migrateUsers();
+
 const live = new Map();
+const RESET_PASSWORD = "12345678";
 const typing = new Map();
 
 function now() {
@@ -127,12 +133,33 @@ function readBody(req) {
   });
 }
 
+function columnNames(table) {
+  return db.prepare(`PRAGMA table_info(${table})`).all().map((row) => row.name);
+}
+
+function migrateUsers() {
+  const cols = new Set(columnNames("users"));
+  if (!cols.has("role")) db.exec("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'member'");
+  if (!cols.has("status")) db.exec("ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'active'");
+  if (!cols.has("must_change_password")) db.exec("ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0");
+}
+
 function publicUser(row) {
   return {
     id: row.id,
     loginId: row.login_id,
     displayName: row.display_name,
     locale: row.locale,
+    role: row.role || "member",
+    status: row.status || "active",
+    mustChangePassword: Boolean(row.must_change_password),
+  };
+}
+
+function adminUser(row) {
+  return {
+    ...publicUser(row),
+    createdAt: row.created_at,
   };
 }
 
@@ -151,7 +178,24 @@ function requireUser(req, res, url) {
     json(res, 401, { error: "로그인이 필요합니다." });
     return null;
   }
+  if ((user.status || "active") !== "active") {
+    json(res, 403, { error: "사용할 수 없는 계정입니다." });
+    return null;
+  }
+  const path = url.pathname;
+  if (user.must_change_password && path !== "/api/me" && path !== "/api/password") {
+    json(res, 403, { error: "비밀번호를 먼저 변경해 주세요." });
+    return null;
+  }
   return user;
+}
+
+function requireAdmin(user, res) {
+  if (user.role !== "admin") {
+    json(res, 403, { error: "관리자만 사용할 수 있습니다." });
+    return false;
+  }
+  return true;
 }
 
 function roomMembers(roomId) {
@@ -301,10 +345,20 @@ function seedIfEmpty() {
     ["lan", "demo1234", "Lan Nguyen", "vi"],
     ["john", "demo1234", "John Smith", "en"],
   ];
-  const insert = db.prepare("INSERT INTO users (id, login_id, password_hash, display_name, locale, created_at) VALUES (?, ?, ?, ?, ?, ?)");
+  const insert = db.prepare("INSERT INTO users (id, login_id, password_hash, display_name, locale, role, status, must_change_password, created_at) VALUES (?, ?, ?, ?, ?, 'member', 'active', 0, ?)");
   for (const [loginId, password, displayName, locale] of users) {
     insert.run(id(), loginId, hashPassword(password), displayName, locale, stamp);
   }
+}
+
+function ensureAdmin() {
+  const existing = db.prepare("SELECT * FROM users WHERE login_id = ?").get("yhbang");
+  if (!existing) {
+    db.prepare("INSERT INTO users (id, login_id, password_hash, display_name, locale, role, status, must_change_password, created_at) VALUES (?, ?, ?, ?, ?, 'admin', 'active', 0, ?)")
+      .run(id(), "yhbang", hashPassword("test1324##"), "관리자", "ko", now());
+    return;
+  }
+  db.prepare("UPDATE users SET role = 'admin', status = 'active' WHERE login_id = ?").run("yhbang");
 }
 
 function serveStatic(req, res, url) {
@@ -312,7 +366,10 @@ function serveStatic(req, res, url) {
   if (path === "/") path = "/index.html";
   const file = normalize(join(PUBLIC, path));
   if (!file.startsWith(PUBLIC) || !existsSync(file) || !statSync(file).isFile()) return false;
-  res.writeHead(200, { "content-type": MIME[extname(file)] || "application/octet-stream" });
+  res.writeHead(200, {
+    "content-type": MIME[extname(file)] || "application/octet-stream",
+    "cache-control": "no-store",
+  });
   res.end(readFileSync(file));
   return true;
 }
@@ -345,11 +402,9 @@ async function handleApi(req, res, url) {
       return;
     }
     const userId = id();
-    db.prepare("INSERT INTO users (id, login_id, password_hash, display_name, locale, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+    db.prepare("INSERT INTO users (id, login_id, password_hash, display_name, locale, role, status, must_change_password, created_at) VALUES (?, ?, ?, ?, ?, 'member', 'pending', 0, ?)")
       .run(userId, loginId, hashPassword(password), displayName, locale, now());
-    const token = randomBytes(24).toString("hex");
-    db.prepare("INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)").run(token, userId, now());
-    json(res, 200, { token, user: publicUser(db.prepare("SELECT * FROM users WHERE id = ?").get(userId)) });
+    json(res, 200, { pending: true });
     return;
   }
 
@@ -359,6 +414,14 @@ async function handleApi(req, res, url) {
     const user = db.prepare("SELECT * FROM users WHERE login_id = ?").get(loginId);
     if (!user || !checkPassword(String(body.password || ""), user.password_hash)) {
       json(res, 401, { error: "아이디 또는 비밀번호가 올바르지 않습니다." });
+      return;
+    }
+    if (user.status === "pending") {
+      json(res, 403, { error: "가입 요청이 아직 승인되지 않았습니다." });
+      return;
+    }
+    if (user.status !== "active") {
+      json(res, 403, { error: "사용이 중지된 계정입니다." });
       return;
     }
     const token = randomBytes(24).toString("hex");
@@ -384,9 +447,88 @@ async function handleApi(req, res, url) {
     return;
   }
 
+  if (req.method === "POST" && url.pathname === "/api/password") {
+    const body = await readBody(req);
+    const currentPassword = String(body.currentPassword || "");
+    const newPassword = String(body.newPassword || "");
+    if (!checkPassword(currentPassword, user.password_hash)) {
+      json(res, 401, { error: "현재 비밀번호가 올바르지 않습니다." });
+      return;
+    }
+    if (newPassword.length < 8) {
+      json(res, 400, { error: "새 비밀번호는 8자 이상이어야 합니다." });
+      return;
+    }
+    if (newPassword === RESET_PASSWORD) {
+      json(res, 400, { error: "초기화 비밀번호와 다른 비밀번호를 설정해 주세요." });
+      return;
+    }
+    db.prepare("UPDATE users SET password_hash = ?, must_change_password = 0 WHERE id = ?").run(hashPassword(newPassword), user.id);
+    json(res, 200, { user: publicUser(db.prepare("SELECT * FROM users WHERE id = ?").get(user.id)) });
+    return;
+  }
+
   if (req.method === "GET" && url.pathname === "/api/users") {
-    const users = db.prepare("SELECT * FROM users ORDER BY display_name").all().map(publicUser);
+    const users = db.prepare("SELECT * FROM users WHERE status = 'active' ORDER BY display_name").all().map(publicUser);
     json(res, 200, { users });
+    return;
+  }
+
+  if (url.pathname === "/api/admin/users" || url.pathname.startsWith("/api/admin/users/")) {
+    if (!requireAdmin(user, res)) return;
+    if (req.method === "GET" && url.pathname === "/api/admin/users") {
+      const users = db.prepare("SELECT * FROM users ORDER BY created_at DESC").all().map(adminUser);
+      json(res, 200, { users });
+      return;
+    }
+    const adminMatch = url.pathname.match(/^\/api\/admin\/users\/([^/]+)\/(approve|suspend|reset-password)$/);
+    const deleteMatch = url.pathname.match(/^\/api\/admin\/users\/([^/]+)$/);
+    const targetId = adminMatch?.[1] || (req.method === "DELETE" ? deleteMatch?.[1] : "");
+    if (!targetId) {
+      json(res, 404, { error: "없는 경로입니다." });
+      return;
+    }
+    const target = db.prepare("SELECT * FROM users WHERE id = ?").get(targetId);
+    if (!target) {
+      json(res, 404, { error: "사용자를 찾을 수 없습니다." });
+      return;
+    }
+    if (target.role === "admin" || target.id === user.id) {
+      json(res, 400, { error: "관리자 계정은 변경할 수 없습니다." });
+      return;
+    }
+    if (req.method === "POST" && adminMatch?.[2] === "approve") {
+      db.prepare("UPDATE users SET status = 'active' WHERE id = ?").run(target.id);
+      json(res, 200, { user: adminUser(db.prepare("SELECT * FROM users WHERE id = ?").get(target.id)) });
+      return;
+    }
+    if (req.method === "POST" && adminMatch?.[2] === "suspend") {
+      db.prepare("UPDATE users SET status = 'suspended' WHERE id = ?").run(target.id);
+      db.prepare("DELETE FROM sessions WHERE user_id = ?").run(target.id);
+      json(res, 200, { user: adminUser(db.prepare("SELECT * FROM users WHERE id = ?").get(target.id)) });
+      return;
+    }
+    if (req.method === "POST" && adminMatch?.[2] === "reset-password") {
+      db.prepare("UPDATE users SET password_hash = ?, must_change_password = 1 WHERE id = ?").run(hashPassword(RESET_PASSWORD), target.id);
+      db.prepare("DELETE FROM sessions WHERE user_id = ?").run(target.id);
+      json(res, 200, { user: adminUser(db.prepare("SELECT * FROM users WHERE id = ?").get(target.id)) });
+      return;
+    }
+    if (req.method === "DELETE" && deleteMatch) {
+      db.prepare("DELETE FROM sessions WHERE user_id = ?").run(target.id);
+      db.prepare("DELETE FROM receipts WHERE user_id = ?").run(target.id);
+      db.prepare("DELETE FROM room_members WHERE user_id = ?").run(target.id);
+      const sent = db.prepare("SELECT id FROM messages WHERE sender_id = ?").all(target.id);
+      for (const message of sent) {
+        db.prepare("DELETE FROM translations WHERE message_id = ?").run(message.id);
+        db.prepare("DELETE FROM receipts WHERE message_id = ?").run(message.id);
+      }
+      db.prepare("DELETE FROM messages WHERE sender_id = ?").run(target.id);
+      db.prepare("DELETE FROM users WHERE id = ?").run(target.id);
+      json(res, 200, { ok: true });
+      return;
+    }
+    json(res, 404, { error: "없는 경로입니다." });
     return;
   }
 
@@ -536,6 +678,7 @@ async function handleApi(req, res, url) {
 }
 
 seedIfEmpty();
+ensureAdmin();
 
 const app = createServer(async (req, res) => {
   try {
@@ -545,7 +688,7 @@ const app = createServer(async (req, res) => {
       return;
     }
     if (serveStatic(req, res, url)) return;
-    res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
     res.end(readFileSync(join(PUBLIC, "index.html")));
   } catch (error) {
     json(res, 500, { error: error instanceof Error ? error.message : "server error" });
