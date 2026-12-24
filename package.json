@@ -1,0 +1,14 @@
+{
+  "name": "modu-messanger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Company web messenger with per-recipient translation",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.mjs",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

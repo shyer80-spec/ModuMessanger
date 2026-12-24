@@ -1,0 +1,8 @@
+# Site block added on the Ubuntu server at
+# /srv/apps/apt-mgmt/infra/caddy/Caddyfile
+# The mgmtapt.starblab.com site block is unchanged.
+
+messenger.starblab.com {
+	encode gzip
+	reverse_proxy modu-messanger-app-1:8080
+}
