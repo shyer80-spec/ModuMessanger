@@ -1,0 +1,33 @@
+name: modu-messanger
+
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "8092:8092"
+    environment:
+      PORT: "8080"
+      HOST: "0.0.0.0"
+      TRANSLATE_PROXY_PORT: "8092"
+      AI_SERVER_URL: ${AI_SERVER_URL:-http://ai:8090}
+      DATA_DIR: /data
+    volumes:
+      - modu_data:/data
+    networks:
+      - default
+      - apt_internal
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+networks:
+  apt_internal:
+    external: true
+    name: apt_internal
+
+volumes:
+  modu_data:
