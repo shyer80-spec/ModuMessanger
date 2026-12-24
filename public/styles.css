@@ -236,6 +236,27 @@ button { cursor: pointer; }
   padding: 8px 0;
   border-bottom: 1px solid #f0f2f5;
 }
+.notice { color: var(--accent-dark); }
+.flag-row { display: flex; gap: 8px; justify-content: center; }
+.flag-btn {
+  width: 48px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  font-size: 22px;
+}
+.flag-btn.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(31, 111, 84, 0.2); }
+.account-row {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f2f5;
+}
+.account-row small { color: var(--muted); }
+.account-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.account-actions button { width: auto; min-height: 36px; padding: 0 10px; }
+.danger { color: var(--danger); }
 
 @media (max-width: 800px) {
   .shell { grid-template-columns: 1fr; }
